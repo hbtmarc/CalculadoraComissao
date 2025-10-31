@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Estimativa de Ganhos</title>
+    <!-- Carrega o Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carrega a fonte SF Pro Display (similar à Apple) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Define a fonte Inter como padrão (similar à SF Pro da Apple) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        /* Remover setas dos inputs number */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+          -webkit-appearance: none; 
+          margin: 0; 
+        }
+        input[type=number] {
+          -moz-appearance: textfield;
+        }
+
+        /* Animações sutis */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-scale-in {
+            animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-slide-right {
+            animation: slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        /* Input personalizado estilo Apple */
+        .apple-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid rgba(0, 0, 0, 0.15);
+            color: #1e293b;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .apple-input:focus {
+            background: rgba(255, 255, 255, 1);
+            border: 1.5px solid rgba(59, 130, 246, 0.6);
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+            transform: scale(1.01);
+        }
+
+        .apple-input:hover:not(:focus) {
+            background: rgba(255, 255, 255, 1);
+            border: 1.5px solid rgba(0, 0, 0, 0.25);
+        }
+
+        .apple-input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* Gradientes Apple */
+        .gradient-blue {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        .gradient-yellow {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        }
+
+        .gradient-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        }
+
+        .gradient-purple {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+        }
+
+        /* Card de resultado */
+        .result-card {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .result-card.blue::before {
+            background: linear-gradient(90deg, #3b82f6, #2563eb);
+        }
+
+        .result-card.yellow::before {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+
+        .result-card.green::before {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .result-card:hover::before {
+            height: 4px;
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Número animado */
+        .animated-number {
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-block;
+        }
+
+        .number-update {
+            animation: pulse 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Badge de status */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+        }
+
+        .status-badge.valid {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-badge.invalid {
+            background: rgba(239, 68, 68, 0.15);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Delays de animação */
+        .delay-100 { animation-delay: 0.1s; opacity: 0; }
+        .delay-200 { animation-delay: 0.2s; opacity: 0; }
+        .delay-300 { animation-delay: 0.3s; opacity: 0; }
+        .delay-400 { animation-delay: 0.4s; opacity: 0; }
+        .delay-500 { animation-delay: 0.5s; opacity: 0; }
+        .delay-600 { animation-delay: 0.6s; opacity: 0; }
+
+        /* Ocultar elemento */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+
+    <!-- Partículas de fundo animadas -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute w-96 h-96 bg-blue-400 rounded-full opacity-5 blur-3xl -top-48 -left-48 animate-pulse"></div>
+        <div class="absolute w-96 h-96 bg-purple-400 rounded-full opacity-5 blur-3xl top-1/2 right-0 animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute w-96 h-96 bg-green-400 rounded-full opacity-5 blur-3xl bottom-0 left-1/3 animate-pulse" style="animation-delay: 2s;"></div>
+    </div>
+
+    <div class="container mx-auto max-w-6xl px-4 md:px-6 py-6 md:py-10 relative z-10">
+        
+        <!-- Cabeçalho -->
+        <header class="mb-6 md:mb-8 text-center animate-fade-in-up">
+            <div class="inline-block mb-2">
+                <span class="text-xs font-semibold tracking-wider text-blue-600 uppercase opacity-80">Calculadora Inteligente</span>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-black mb-2 tracking-tight">
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-purple-600 to-green-600">
+                    Estimativa de Ganhos
+                </span>
+            </h1>
+        </header>
+
+        <!-- Seção Principal de Configurações -->
+        <section class="mb-6 animate-fade-in-up delay-100">
+            <div class="glass-card rounded-2xl p-5 md:p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800">Dados Principais</h2>
+                    <div class="h-1 w-16 gradient-blue rounded-full"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Salário Base -->
+                    <div class="space-y-2">
+                        <label for="salarioBase" class="block text-xs font-semibold text-gray-600 tracking-wide">
+                            Salário Base (Fixo)
+                        </label>
+                        <div class="relative group">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 font-medium transition-colors group-focus-within:text-blue-600">
+                                R$
+                            </span>
+                            <input 
+                                type="number" 
+                                id="salarioBase" 
+                                value="1758" 
+                                class="apple-input w-full pl-12 pr-4 py-3 rounded-xl text-gray-900 text-lg font-semibold"
+                                placeholder="0,00"
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Demais Proventos (NOVO) -->
+                    <div class="space-y-2">
+                        <label for="demaisProventos" class="block text-xs font-semibold text-gray-600 tracking-wide">
+                            Demais Proventos
+                        </label>
+                        <div class="relative group">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 font-medium transition-colors group-focus-within:text-blue-600">
+                                R$
+                            </span>
+                            <input 
+                                type="number" 
+                                id="demaisProventos" 
+                                class="apple-input w-full pl-12 pr-4 py-3 rounded-xl text-gray-900 text-lg font-semibold"
+                                placeholder="0,00"
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Vendas Totais -->
+                    <div class="space-y-2">
+                        <label for="vendasTotais" class="block text-xs font-semibold text-gray-600 tracking-wide">
+                            Vendas Totais Realizadas *
+                        </label>
+                        <div class="relative group">
+                            <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500 font-medium transition-colors group-focus-within:text-blue-600">
+                                R$
+                            </span>
+                            <input 
+                                type="number" 
+                                id="vendasTotais" 
+                                required
+                                class="apple-input w-full pl-12 pr-4 py-3 rounded-xl text-gray-900 text-lg font-semibold"
+                                placeholder="0,00"
+                            >
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Premissas (OCULTA) -->
+        <section class="hidden mb-6 animate-fade-in-up delay-200">
+            <div class="glass-card rounded-2xl p-5 md:p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800">Taxas de Comissão</h2>
+                    <div class="h-1 w-16 gradient-purple rounded-full"></div>
+                </div>
+                
+                <!-- Taxas de Comissão -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="space-y-2 group">
+                        <label for="taxaCobre" class="block text-xs font-semibold text-gray-600 tracking-wide">
+                            Cobre e Gás
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="number" 
+                                id="taxaCobre" 
+                                value="0.5" 
+                                step="0.1" 
+                                class="apple-input w-full pl-4 pr-10 py-3 rounded-xl text-gray-900 text-base font-semibold"
+                            >
+                            <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 font-medium transition-colors group-focus-within:text-blue-600">
+                                %
+                            </span>
+                        </div>
+                    </div>
+                    <div class="space-y-2 group">
+                        <label for="taxaAr" class="block text-xs font-semibold text-gray-600 tracking-wide">
+                            Ar Condicionado
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="number" 
+                                id="taxaAr" 
+                                value="1.5" 
+                                step="0.1" 
+                                class="apple-input w-full pl-4 pr-10 py-3 rounded-xl text-gray-900 text-base font-semibold"
+                            >
+                            <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 font-medium transition-colors group-focus-within:text-blue-600">
+                                %
+                            </span>
+                        </div>
+                    </div>
+                    <div class="space-y-2 group">
+                        <label for="taxaLinhaP" class="block text-xs font-semibold text-gray-600 tracking-wide">
+                            Linha P
+                        </label>
+                        <div class="relative">
+                            <input 
+                                type="number" 
+                                id="taxaLinhaP" 
+                                value="2.0" 
+                                step="0.1" 
+                                class="apple-input w-full pl-4 pr-10 py-3 rounded-xl text-gray-900 text-base font-semibold"
+                            >
+                            <span class="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-500 font-medium transition-colors group-focus-within:text-blue-600">
+                                %
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Mix de Vendas -->
+        <section class="mb-6 animate-fade-in-up delay-200">
+            <div class="glass-card rounded-2xl p-5 md:p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-1">Mix de Vendas</h2>
+                    </div>
+                    <div class="h-1 w-16 gradient-yellow rounded-full"></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    
+                    <!-- Cenário Conservador -->
+                    <div class="glass-card rounded-xl p-4 border-l-4 border-blue-500 hover:border-blue-400 transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-blue-600">Conservador</h3>
+                            <span id="totalMixCon" class="status-badge valid">100%</span>
+                        </div>
+                        <p class="text-xs text-gray-600 mb-4">Calculado automaticamente (-10%)</p>
+                        
+                        <div class="space-y-3">
+                            <div class="space-y-1">
+                                <label class="text-xs font-medium text-gray-700">Cobre/Gás</label>
+                                <div class="relative">
+                                    <div class="apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm bg-gray-50 border-gray-300 cursor-not-allowed">
+                                        <span id="displayCobreCon">50</span>%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-medium text-gray-700">Ar Cond.</label>
+                                <div class="relative">
+                                    <div class="apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm bg-gray-50 border-gray-300 cursor-not-allowed">
+                                        <span id="displayArCon">46</span>%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-medium text-gray-700">Linha P</label>
+                                <div class="relative">
+                                    <div class="apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm bg-gray-50 border-gray-300 cursor-not-allowed">
+                                        <span id="displayLinhaPCon">4</span>%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cenário Moderado -->
+                    <div class="glass-card rounded-xl p-4 border-l-4 border-yellow-500 hover:border-yellow-400 transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-yellow-600">Moderado</h3>
+                            <span id="totalMixMod" class="status-badge valid">100%</span>
+                        </div>
+                        <p class="text-xs text-gray-600 mb-4">Base de cálculo editável</p>
+                        
+                        <div class="space-y-3">
+                            <div class="space-y-1">
+                                <label for="mixCobreMod" class="text-xs font-medium text-gray-700">Cobre/Gás</label>
+                                <div class="relative group">
+                                    <input 
+                                        type="number" 
+                                        id="mixCobreMod" 
+                                        value="50" 
+                                        class="mix-input apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm" 
+                                        data-scenario="mod"
+                                    >
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 text-xs">%</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label for="mixArMod" class="text-xs font-medium text-gray-700">Ar Cond.</label>
+                                <div class="relative group">
+                                    <input 
+                                        type="number" 
+                                        id="mixArMod" 
+                                        value="46" 
+                                        class="mix-input apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm" 
+                                        data-scenario="mod"
+                                    >
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 text-xs">%</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label for="mixLinhaPMod" class="text-xs font-medium text-gray-700">Linha P</label>
+                                <div class="relative group">
+                                    <input 
+                                        type="number" 
+                                        id="mixLinhaPMod" 
+                                        value="4" 
+                                        class="mix-input apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm" 
+                                        data-scenario="mod"
+                                    >
+                                    <span class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-500 text-xs">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cenário Otimista -->
+                    <div class="glass-card rounded-xl p-4 border-l-4 border-green-500 hover:border-green-400 transition-all">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-lg font-bold text-green-600">Otimista</h3>
+                            <span id="totalMixOti" class="status-badge valid">100%</span>
+                        </div>
+                        <p class="text-xs text-gray-600 mb-4">Calculado automaticamente (+10%)</p>
+                        
+                        <div class="space-y-3">
+                            <div class="space-y-1">
+                                <label class="text-xs font-medium text-gray-700">Cobre/Gás</label>
+                                <div class="relative">
+                                    <div class="apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm bg-gray-50 border-gray-300 cursor-not-allowed">
+                                        <span id="displayCobreOti">50</span>%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-medium text-gray-700">Ar Cond.</label>
+                                <div class="relative">
+                                    <div class="apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm bg-gray-50 border-gray-300 cursor-not-allowed">
+                                        <span id="displayArOti">46</span>%
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-xs font-medium text-gray-700">Linha P</label>
+                                <div class="relative">
+                                    <div class="apple-input w-full px-3 py-2 rounded-lg text-gray-900 font-semibold text-sm bg-gray-50 border-gray-300 cursor-not-allowed">
+                                        <span id="displayLinhaPOti">4</span>%
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Resultados -->
+        <section class="mb-6 animate-fade-in-up delay-300">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Resultado Conservador -->
+                <div class="result-card blue glass-card rounded-2xl p-5 animate-scale-in delay-400">
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-blue-600">Conservador</h3>
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                            </svg>
+                        </div>
+                        <div class="h-1 w-12 gradient-blue rounded-full"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <span class="text-xs font-medium text-gray-600 block mb-1">Comissão Estimada</span>
+                        <span id="comissaoCon" class="animated-number text-2xl font-bold text-gray-900 block">R$ 0,00</span>
+                    </div>
+                    
+                    <div class="mb-5 p-4 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200">
+                        <span class="text-xs font-semibold text-blue-700 block mb-1 uppercase tracking-wide">Salário Total</span>
+                        <span id="totalCon" class="animated-number text-3xl md:text-4xl font-black text-blue-600 block mb-3">R$ 0,00</span>
+                        
+                        <div class="pt-3 border-t border-blue-300/50 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-blue-600 font-medium">Salário Líquido:</span>
+                                <span id="liquidoCon" class="text-blue-700 font-bold">R$ 0,00</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-blue-600/70">
+                                <span>Descontos aplicados</span>
+                                <span id="descontosCon">R$ 0,00</span>
+                            </div>
+                            <div class="pt-2 border-t border-blue-200/40 space-y-1">
+                                <div class="flex items-center justify-between text-[10px] text-blue-600/70">
+                                    <span>Adiantamento Quinzenal</span>
+                                    <span id="adiantamentoCon" class="font-semibold">R$ 0,00</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs pt-1">
+                                    <span class="text-blue-700 font-semibold">Valor a Receber:</span>
+                                    <span id="subtotalCon" class="text-blue-800 font-bold">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-gray-100">
+                        <span class="text-xs font-medium text-gray-600">Taxa Efetiva</span>
+                        <span id="taxaEfetivaCon" class="text-sm font-bold text-blue-600">0.00%</span>
+                    </div>
+                </div>
+
+                <!-- Resultado Moderado -->
+                <div class="result-card yellow glass-card rounded-2xl p-5 transform md:scale-105 ring-2 ring-yellow-400/40 animate-scale-in delay-500">
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-yellow-600">Moderado</h3>
+                            <svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                            </svg>
+                        </div>
+                        <div class="h-1 w-12 gradient-yellow rounded-full"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <span class="text-xs font-medium text-gray-600 block mb-1">Comissão Estimada</span>
+                        <span id="comissaoMod" class="animated-number text-2xl font-bold text-gray-900 block">R$ 0,00</span>
+                    </div>
+                    
+                    <div class="mb-5 p-4 rounded-xl bg-gradient-to-br from-yellow-50 to-yellow-100 border border-yellow-200">
+                        <span class="text-xs font-semibold text-yellow-700 block mb-1 uppercase tracking-wide">Salário Total</span>
+                        <span id="totalMod" class="animated-number text-3xl md:text-4xl font-black text-yellow-600 block mb-3">R$ 0,00</span>
+                        
+                        <div class="pt-3 border-t border-yellow-300/50 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-yellow-600 font-medium">Salário Líquido:</span>
+                                <span id="liquidoMod" class="text-yellow-700 font-bold">R$ 0,00</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-yellow-600/70">
+                                <span>Descontos aplicados</span>
+                                <span id="descontosMod">R$ 0,00</span>
+                            </div>
+                            <div class="pt-2 border-t border-yellow-200/40 space-y-1">
+                                <div class="flex items-center justify-between text-[10px] text-yellow-600/70">
+                                    <span>Adiantamento Quinzenal</span>
+                                    <span id="adiantamentoMod" class="font-semibold">R$ 0,00</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs pt-1">
+                                    <span class="text-yellow-700 font-semibold">Valor a Receber:</span>
+                                    <span id="subtotalMod" class="text-yellow-800 font-bold">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-gray-100">
+                        <span class="text-xs font-medium text-gray-600">Taxa Efetiva</span>
+                        <span id="taxaEfetivaMod" class="text-sm font-bold text-yellow-600">0.00%</span>
+                    </div>
+                </div>
+
+                <!-- Resultado Otimista -->
+                <div class="result-card green glass-card rounded-2xl p-5 animate-scale-in delay-600">
+                    <div class="mb-4">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-green-600">Otimista</h3>
+                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                            </svg>
+                        </div>
+                        <div class="h-1 w-12 gradient-green rounded-full"></div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <span class="text-xs font-medium text-gray-600 block mb-1">Comissão Estimada</span>
+                        <span id="comissaoOti" class="animated-number text-2xl font-bold text-gray-900 block">R$ 0,00</span>
+                    </div>
+                    
+                    <div class="mb-5 p-4 rounded-xl bg-gradient-to-br from-green-50 to-green-100 border border-green-200">
+                        <span class="text-xs font-semibold text-green-700 block mb-1 uppercase tracking-wide">Salário Total</span>
+                        <span id="totalOti" class="animated-number text-3xl md:text-4xl font-black text-green-600 block mb-3">R$ 0,00</span>
+                        
+                        <div class="pt-3 border-t border-green-300/50 space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-green-600 font-medium">Salário Líquido:</span>
+                                <span id="liquidoOti" class="text-green-700 font-bold">R$ 0,00</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-green-600/70">
+                                <span>Descontos aplicados</span>
+                                <span id="descontosOti">R$ 0,00</span>
+                            </div>
+                            <div class="pt-2 border-t border-green-200/40 space-y-1">
+                                <div class="flex items-center justify-between text-[10px] text-green-600/70">
+                                    <span>Adiantamento Quinzenal</span>
+                                    <span id="adiantamentoOti" class="font-semibold">R$ 0,00</span>
+                                </div>
+                                <div class="flex items-center justify-between text-xs pt-1">
+                                    <span class="text-green-700 font-semibold">Valor a Receber:</span>
+                                    <span id="subtotalOti" class="text-green-800 font-bold">R$ 0,00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-gray-100">
+                        <span class="text-xs font-medium text-gray-600">Taxa Efetiva</span>
+                        <span id="taxaEfetivaOti" class="text-sm font-bold text-green-600">0.00%</span>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Seleciona todos os elementos de input e output
+            const inputs = {
+                salarioBase: document.getElementById('salarioBase'),
+                demaisProventos: document.getElementById('demaisProventos'),
+                vendasTotais: document.getElementById('vendasTotais'),
+                taxaCobre: document.getElementById('taxaCobre'),
+                taxaAr: document.getElementById('taxaAr'),
+                taxaLinhaP: document.getElementById('taxaLinhaP'),
+                
+                mixCobreMod: document.getElementById('mixCobreMod'),
+                mixArMod: document.getElementById('mixArMod'),
+                mixLinhaPMod: document.getElementById('mixLinhaPMod'),
+            };
+
+            // Carregar valores salvos do localStorage
+            if (localStorage.getItem('demaisProventos')) {
+                inputs.demaisProventos.value = localStorage.getItem('demaisProventos');
+            }
+            if (localStorage.getItem('vendasTotais')) {
+                inputs.vendasTotais.value = localStorage.getItem('vendasTotais');
+            }
+
+            // Salvar valores no localStorage quando alterados
+            inputs.demaisProventos.addEventListener('input', () => {
+                if (inputs.demaisProventos.value) {
+                    localStorage.setItem('demaisProventos', inputs.demaisProventos.value);
+                }
+            });
+            
+            inputs.vendasTotais.addEventListener('input', () => {
+                if (inputs.vendasTotais.value) {
+                    localStorage.setItem('vendasTotais', inputs.vendasTotais.value);
+                }
+            });
+
+            const outputs = {
+                displayCobreCon: document.getElementById('displayCobreCon'),
+                displayArCon: document.getElementById('displayArCon'),
+                displayLinhaPCon: document.getElementById('displayLinhaPCon'),
+                
+                displayCobreOti: document.getElementById('displayCobreOti'),
+                displayArOti: document.getElementById('displayArOti'),
+                displayLinhaPOti: document.getElementById('displayLinhaPOti'),
+                
+                totalMixCon: document.getElementById('totalMixCon'),
+                comissaoCon: document.getElementById('comissaoCon'),
+                taxaEfetivaCon: document.getElementById('taxaEfetivaCon'),
+                totalCon: document.getElementById('totalCon'),
+                liquidoCon: document.getElementById('liquidoCon'),
+                descontosCon: document.getElementById('descontosCon'),
+                adiantamentoCon: document.getElementById('adiantamentoCon'),
+                subtotalCon: document.getElementById('subtotalCon'),
+
+                totalMixMod: document.getElementById('totalMixMod'),
+                comissaoMod: document.getElementById('comissaoMod'),
+                taxaEfetivaMod: document.getElementById('taxaEfetivaMod'),
+                totalMod: document.getElementById('totalMod'),
+                liquidoMod: document.getElementById('liquidoMod'),
+                descontosMod: document.getElementById('descontosMod'),
+                adiantamentoMod: document.getElementById('adiantamentoMod'),
+                subtotalMod: document.getElementById('subtotalMod'),
+
+                totalMixOti: document.getElementById('totalMixOti'),
+                comissaoOti: document.getElementById('comissaoOti'),
+                taxaEfetivaOti: document.getElementById('taxaEfetivaOti'),
+                totalOti: document.getElementById('totalOti'),
+                liquidoOti: document.getElementById('liquidoOti'),
+                descontosOti: document.getElementById('descontosOti'),
+                adiantamentoOti: document.getElementById('adiantamentoOti'),
+                subtotalOti: document.getElementById('subtotalOti'),
+            };
+
+            // Formatador de moeda
+            const currencyFormatter = new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL',
+            });
+
+            // Adiciona animação de atualização aos números
+            function animateNumber(element) {
+                element.classList.add('number-update');
+                setTimeout(() => {
+                    element.classList.remove('number-update');
+                }, 400);
+            }
+
+            // Função para calcular INSS com base na tabela 2025
+            function calcularINSS(salarioBruto) {
+                // Tabela INSS 2025
+                const faixas = [
+                    { limite: 1412.00, aliquota: 0.075 },
+                    { limite: 2666.68, aliquota: 0.09 },
+                    { limite: 4000.03, aliquota: 0.12 },
+                    { limite: 7786.02, aliquota: 0.14 }
+                ];
+
+                let inss = 0;
+                let salarioRestante = salarioBruto;
+                let faixaAnterior = 0;
+
+                for (let faixa of faixas) {
+                    if (salarioRestante <= 0) break;
+                    
+                    const baseCalculo = Math.min(salarioRestante, faixa.limite - faixaAnterior);
+                    inss += baseCalculo * faixa.aliquota;
+                    
+                    salarioRestante -= baseCalculo;
+                    faixaAnterior = faixa.limite;
+                }
+
+                // Teto do INSS
+                return Math.min(inss, 908.85);
+            }
+
+            // Função principal de cálculo com animação
+            function calcular() {
+                // 1. Obter valores base
+                const base = parseFloat(inputs.salarioBase.value) || 0;
+                const proventos = parseFloat(inputs.demaisProventos.value) || 0;
+                const vendas = parseFloat(inputs.vendasTotais.value) || 0;
+
+                // 2. Obter taxas de comissão (e converter de % para decimal)
+                const tCobre = (parseFloat(inputs.taxaCobre.value) || 0) / 100;
+                const tAr = (parseFloat(inputs.taxaAr.value) || 0) / 100;
+                const tLinhaP = (parseFloat(inputs.taxaLinhaP.value) || 0) / 100;
+
+                // 3. Obter valores do Moderado (base)
+                const mixCobreMod = parseFloat(inputs.mixCobreMod.value) || 0;
+                const mixArMod = parseFloat(inputs.mixArMod.value) || 0;
+                const mixLinhaPMod = parseFloat(inputs.mixLinhaPMod.value) || 0;
+
+                // 4. Calcular Conservador (Moderado - 10% em Ar Cond, +10% em Cobre)
+                const mixCobreCon = Math.min(100, mixCobreMod + 10);
+                const mixArCon = Math.max(0, mixArMod - 10);
+                const mixLinhaPCon = mixLinhaPMod;
+
+                // 5. Calcular Otimista (Moderado + 10% em Ar Cond, -10% em Cobre)
+                const mixCobreOti = Math.max(0, mixCobreMod - 10);
+                const mixArOti = Math.min(100, mixArMod + 10);
+                const mixLinhaPOti = mixLinhaPMod;
+
+                // 6. Atualizar displays dos cenários calculados
+                outputs.displayCobreCon.textContent = mixCobreCon.toFixed(0);
+                outputs.displayArCon.textContent = mixArCon.toFixed(0);
+                outputs.displayLinhaPCon.textContent = mixLinhaPCon.toFixed(0);
+                
+                outputs.displayCobreOti.textContent = mixCobreOti.toFixed(0);
+                outputs.displayArOti.textContent = mixArOti.toFixed(0);
+                outputs.displayLinhaPOti.textContent = mixLinhaPOti.toFixed(0);
+
+                // 7. Validar Mix apenas para Moderado (o único editável)
+                validarMix(mixCobreMod, mixArMod, mixLinhaPMod, outputs.totalMixMod);
+                
+                // Atualizar badges dos cenários calculados
+                const totalCon = mixCobreCon + mixArCon + mixLinhaPCon;
+                const totalOti = mixCobreOti + mixArOti + mixLinhaPOti;
+                
+                outputs.totalMixCon.textContent = `${totalCon.toFixed(0)}%`;
+                outputs.totalMixCon.classList.remove('valid', 'invalid');
+                outputs.totalMixCon.classList.add(totalCon === 100 ? 'valid' : 'invalid');
+                
+                outputs.totalMixOti.textContent = `${totalOti.toFixed(0)}%`;
+                outputs.totalMixOti.classList.remove('valid', 'invalid');
+                outputs.totalMixOti.classList.add(totalOti === 100 ? 'valid' : 'invalid');
+
+                // 8. Calcular Cenários
+                calcularCenario(
+                    base, proventos, vendas, tCobre, tAr, tLinhaP,
+                    mixCobreCon, mixArCon, mixLinhaPCon,
+                    [outputs.comissaoCon, outputs.taxaEfetivaCon, outputs.totalCon, outputs.liquidoCon, outputs.descontosCon, outputs.adiantamentoCon, outputs.subtotalCon]
+                );
+                
+                calcularCenario(
+                    base, proventos, vendas, tCobre, tAr, tLinhaP,
+                    mixCobreMod, mixArMod, mixLinhaPMod,
+                    [outputs.comissaoMod, outputs.taxaEfetivaMod, outputs.totalMod, outputs.liquidoMod, outputs.descontosMod, outputs.adiantamentoMod, outputs.subtotalMod]
+                );
+
+                calcularCenario(
+                    base, proventos, vendas, tCobre, tAr, tLinhaP,
+                    mixCobreOti, mixArOti, mixLinhaPOti,
+                    [outputs.comissaoOti, outputs.taxaEfetivaOti, outputs.totalOti, outputs.liquidoOti, outputs.descontosOti, outputs.adiantamentoOti, outputs.subtotalOti]
+                );
+            }
+
+            // Função para validar se o mix soma 100%
+            function validarMix(mCobre, mAr, mLinhaP, totalEl) {
+                const total = mCobre + mAr + mLinhaP;
+                
+                totalEl.textContent = `${total.toFixed(0)}%`;
+                totalEl.classList.remove('valid', 'invalid');
+                
+                if (total === 100) {
+                    totalEl.classList.add('valid');
+                } else {
+                    totalEl.classList.add('invalid');
+                }
+            }
+
+            // Função para calcular um cenário específico
+            function calcularCenario(base, proventos, vendas, tCobre, tAr, tLinhaP, mCobre, mAr, mLinhaP, outputEls) {
+                const [outComissao, outTaxa, outTotal, outLiquido, outDescontos, outAdiantamento, outSubtotal] = outputEls;
+                
+                // Converter mix de % para decimal
+                const mixCobre = mCobre / 100;
+                const mixAr = mAr / 100;
+                const mixLinhaP = mLinhaP / 100;
+
+                // Calcular vendas por área
+                const vendasCobre = vendas * mixCobre;
+                const vendasAr = vendas * mixAr;
+                const vendasLinhaP = vendas * mixLinhaP;
+
+                // Calcular comissão por área
+                const comissaoCobre = vendasCobre * tCobre;
+                const comissaoAr = vendasAr * tAr;
+                const comissaoLinhaP = vendasLinhaP * tLinhaP;
+
+                // Totalizar bruto
+                const comissaoTotal = comissaoCobre + comissaoAr + comissaoLinhaP;
+                const salarioTotal = base + proventos + comissaoTotal;
+                const taxaEfetiva = (vendas > 0) ? (comissaoTotal / vendas) * 100 : 0;
+
+                // Calcular descontos
+                const valeTransporte = salarioTotal * 0.06; // 6% de VT sobre salário total
+                const inss = calcularINSS(salarioTotal); // INSS progressivo
+                const contribuicaoNegocial = 55.00; // Fixo
+                const valeRefeicao = 44.00; // Fixo
+                
+                const totalDescontos = valeTransporte + inss + contribuicaoNegocial + valeRefeicao;
+                const salarioLiquido = salarioTotal - totalDescontos;
+
+                // Calcular adiantamento quinzenal (53,3% do salário base, conforme holerite real)
+                const adiantamentoQuinzenal = base * 0.533;
+                const valorAReceber = salarioLiquido - adiantamentoQuinzenal;
+
+                // Atualizar a UI com animação
+                if (outComissao.textContent !== currencyFormatter.format(comissaoTotal)) {
+                    animateNumber(outComissao);
+                    outComissao.textContent = currencyFormatter.format(comissaoTotal);
+                }
+                
+                if (outTotal.textContent !== currencyFormatter.format(salarioTotal)) {
+                    animateNumber(outTotal);
+                    outTotal.textContent = currencyFormatter.format(salarioTotal);
+                }
+                
+                if (outLiquido.textContent !== currencyFormatter.format(salarioLiquido)) {
+                    animateNumber(outLiquido);
+                    outLiquido.textContent = currencyFormatter.format(salarioLiquido);
+                }
+                
+                if (outSubtotal.textContent !== currencyFormatter.format(valorAReceber)) {
+                    animateNumber(outSubtotal);
+                    outSubtotal.textContent = currencyFormatter.format(valorAReceber);
+                }
+                
+                outTaxa.textContent = `${taxaEfetiva.toFixed(2)}%`;
+                outDescontos.textContent = currencyFormatter.format(totalDescontos);
+                outAdiantamento.textContent = currencyFormatter.format(adiantamentoQuinzenal);
+            }
+
+            // Adicionar event listeners para cálculo em tempo real
+            const allInputs = document.querySelectorAll('input[type="number"]');
+            allInputs.forEach(input => {
+                // Calcular ao digitar (input event)
+                input.addEventListener('input', calcular);
+                
+                // Adicionar efeito visual ao focar
+                input.addEventListener('focus', function() {
+                    this.parentElement.style.transform = 'scale(1.01)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.style.transform = 'scale(1)';
+                });
+            });
+
+            // Calcular ao carregar a página
+            calcular();
+
+            // Observador de interseção para animações ao scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Observar elementos com animações
+            document.querySelectorAll('.animate-fade-in-up, .animate-scale-in').forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+</body>
+</html>
