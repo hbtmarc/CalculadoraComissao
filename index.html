@@ -721,6 +721,121 @@
 
             </div>
         </section>
+
+        <!-- Seção de Comparativo -->
+        <section class="mb-6 animate-fade-in-up delay-400" id="comparativoSection">
+            <div class="glass-card rounded-2xl p-5 md:p-6">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="text-2xl md:text-3xl font-black mb-2 text-gray-800">Comparativo Financeiro</h2>
+                        <p class="text-sm text-gray-600">Compare seus ganhos entre diferentes períodos</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="salvarPeriodo1" class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors">
+                            Salvar Período 1
+                        </button>
+                        <button id="salvarPeriodo2" class="px-4 py-2 bg-green-600 text-white text-sm font-semibold rounded-lg hover:bg-green-700 transition-colors">
+                            Salvar Período 2
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-300">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th scope="col" class="py-3.5 px-4 sm:px-6 text-left text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                    Métrica
+                                </th>
+                                <th scope="col" class="py-3.5 px-4 sm:px-6 text-right text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                    Período 1
+                                </th>
+                                <th scope="col" class="py-3.5 px-4 sm:px-6 text-right text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                    Período 2
+                                </th>
+                                <th scope="col" class="py-3.5 px-4 sm:px-6 text-right text-sm font-semibold text-gray-700 uppercase tracking-wider">
+                                    Diferença
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200 bg-white">
+                            <tr>
+                                <td class="whitespace-nowrap py-4 px-4 sm:px-6 text-sm font-medium text-gray-800">
+                                    Salário Líquido
+                                </td>
+                                <td id="comp_liquido_p1" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm text-gray-700">
+                                    -
+                                </td>
+                                <td id="comp_liquido_p2" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm text-gray-700">
+                                    -
+                                </td>
+                                <td id="comp_liquido_diff" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm font-semibold">
+                                    -
+                                </td>
+                            </tr>
+                            
+                            <tr class="bg-gray-50">
+                                <td class="whitespace-nowrap py-4 px-4 sm:px-6 text-sm font-medium text-gray-800">
+                                    Descontos Aplicados
+                                </td>
+                                <td id="comp_descontos_p1" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm text-gray-700">
+                                    -
+                                </td>
+                                <td id="comp_descontos_p2" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm text-gray-700">
+                                    -
+                                </td>
+                                <td id="comp_descontos_diff" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm font-semibold">
+                                    -
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td class="whitespace-nowrap py-4 px-4 sm:px-6 text-sm font-medium text-gray-800">
+                                    Adiantamento Quinzenal
+                                </td>
+                                <td id="comp_adiantamento_p1" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm text-gray-700">
+                                    -
+                                </td>
+                                <td id="comp_adiantamento_p2" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm text-gray-700">
+                                    -
+                                </td>
+                                <td id="comp_adiantamento_diff" class="whitespace-nowrap py-4 px-4 sm:px-6 text-right text-sm font-semibold">
+                                    -
+                                </td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="bg-gray-100 border-t-2 border-gray-400">
+                            <tr class="font-bold">
+                                <td class="whitespace-nowrap py-5 px-4 sm:px-6 text-base text-gray-900">
+                                    Valor a Receber
+                                </td>
+                                <td id="comp_total_p1" class="whitespace-nowrap py-5 px-4 sm:px-6 text-right text-base text-gray-900">
+                                    -
+                                </td>
+                                <td id="comp_total_p2" class="whitespace-nowrap py-5 px-4 sm:px-6 text-right text-base text-gray-900">
+                                    -
+                                </td>
+                                <td id="comp_total_diff" class="whitespace-nowrap py-5 px-4 sm:px-6 text-right text-lg font-bold">
+                                    -
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div id="analiseComparativo" class="hidden mt-6 p-5 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl border border-blue-200">
+                    <h4 class="text-lg font-semibold text-blue-800 mb-2 flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Análise do Resultado
+                    </h4>
+                    <p id="textoAnalise" class="text-gray-800 leading-relaxed">
+                        <!-- Texto será gerado dinamicamente -->
+                    </p>
+                </div>
+            </div>
+        </section>
     </div>
 
     <script>
@@ -796,6 +911,35 @@
                 adiantamentoOti: document.getElementById('adiantamentoOti'),
                 subtotalOti: document.getElementById('subtotalOti'),
             };
+
+            // Elementos do comparativo
+            const comparativoOutputs = {
+                // Período 1
+                liquido_p1: document.getElementById('comp_liquido_p1'),
+                descontos_p1: document.getElementById('comp_descontos_p1'),
+                adiantamento_p1: document.getElementById('comp_adiantamento_p1'),
+                total_p1: document.getElementById('comp_total_p1'),
+                
+                // Período 2
+                liquido_p2: document.getElementById('comp_liquido_p2'),
+                descontos_p2: document.getElementById('comp_descontos_p2'),
+                adiantamento_p2: document.getElementById('comp_adiantamento_p2'),
+                total_p2: document.getElementById('comp_total_p2'),
+                
+                // Diferenças
+                liquido_diff: document.getElementById('comp_liquido_diff'),
+                descontos_diff: document.getElementById('comp_descontos_diff'),
+                adiantamento_diff: document.getElementById('comp_adiantamento_diff'),
+                total_diff: document.getElementById('comp_total_diff'),
+                
+                // Análise
+                analiseDiv: document.getElementById('analiseComparativo'),
+                textoAnalise: document.getElementById('textoAnalise'),
+            };
+
+            // Variáveis para armazenar dados dos períodos
+            let periodo1 = null;
+            let periodo2 = null;
 
             // Formatador de moeda
             const currencyFormatter = new Intl.NumberFormat('pt-BR', {
@@ -1005,6 +1149,135 @@
 
             // Calcular ao carregar a página
             calcular();
+
+            // ==================== FUNÇÕES DO COMPARATIVO ====================
+            
+            // Função para salvar período
+            function salvarPeriodo(numeroPeriodo) {
+                const dados = {
+                    salarioLiquido: parseFloat(outputs.liquidoMod.textContent.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()),
+                    descontos: parseFloat(outputs.descontosMod.textContent.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()),
+                    adiantamento: parseFloat(outputs.adiantamentoMod.textContent.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()),
+                    valorAReceber: parseFloat(outputs.subtotalMod.textContent.replace('R$', '').replace(/\./g, '').replace(',', '.').trim()),
+                };
+
+                if (numeroPeriodo === 1) {
+                    periodo1 = dados;
+                    localStorage.setItem('comparativo_periodo1', JSON.stringify(dados));
+                } else {
+                    periodo2 = dados;
+                    localStorage.setItem('comparativo_periodo2', JSON.stringify(dados));
+                }
+
+                atualizarComparativo();
+            }
+
+            // Função para atualizar tabela comparativa
+            function atualizarComparativo() {
+                if (periodo1) {
+                    comparativoOutputs.liquido_p1.textContent = currencyFormatter.format(periodo1.salarioLiquido);
+                    comparativoOutputs.descontos_p1.textContent = currencyFormatter.format(periodo1.descontos);
+                    comparativoOutputs.adiantamento_p1.textContent = currencyFormatter.format(periodo1.adiantamento);
+                    comparativoOutputs.total_p1.textContent = currencyFormatter.format(periodo1.valorAReceber);
+                }
+
+                if (periodo2) {
+                    comparativoOutputs.liquido_p2.textContent = currencyFormatter.format(periodo2.salarioLiquido);
+                    comparativoOutputs.descontos_p2.textContent = currencyFormatter.format(periodo2.descontos);
+                    comparativoOutputs.adiantamento_p2.textContent = currencyFormatter.format(periodo2.adiantamento);
+                    comparativoOutputs.total_p2.textContent = currencyFormatter.format(periodo2.valorAReceber);
+                }
+
+                // Calcular e mostrar diferenças
+                if (periodo1 && periodo2) {
+                    const diffLiquido = periodo2.salarioLiquido - periodo1.salarioLiquido;
+                    const diffDescontos = periodo2.descontos - periodo1.descontos;
+                    const diffAdiantamento = periodo2.adiantamento - periodo1.adiantamento;
+                    const diffTotal = periodo2.valorAReceber - periodo1.valorAReceber;
+
+                    // Atualizar células de diferença
+                    atualizarDiferenca(comparativoOutputs.liquido_diff, diffLiquido);
+                    atualizarDiferenca(comparativoOutputs.descontos_diff, diffDescontos, true);
+                    atualizarDiferenca(comparativoOutputs.adiantamento_diff, diffAdiantamento);
+                    atualizarDiferenca(comparativoOutputs.total_diff, diffTotal);
+
+                    // Mostrar análise
+                    mostrarAnalise(diffLiquido, diffDescontos, diffTotal);
+                }
+            }
+
+            // Função para atualizar célula de diferença com cor
+            function atualizarDiferenca(elemento, valor, inverterCor = false) {
+                const sinal = valor >= 0 ? '+' : '';
+                elemento.textContent = sinal + ' ' + currencyFormatter.format(Math.abs(valor));
+                
+                // Remover classes anteriores
+                elemento.classList.remove('text-green-600', 'text-red-600', 'text-gray-600');
+                
+                if (valor === 0) {
+                    elemento.classList.add('text-gray-600');
+                } else if ((valor > 0 && !inverterCor) || (valor < 0 && inverterCor)) {
+                    elemento.classList.add('text-green-600');
+                } else {
+                    elemento.classList.add('text-red-600');
+                }
+            }
+
+            // Função para mostrar análise do comparativo
+            function mostrarAnalise(diffLiquido, diffDescontos, diffTotal) {
+                comparativoOutputs.analiseDiv.classList.remove('hidden');
+                
+                let texto = '';
+                const periodo = 'Período 2';
+                
+                if (diffTotal > 0) {
+                    texto += `Em <strong class="text-blue-900">${periodo}</strong>, seu valor final a receber foi <strong class="text-green-700">${currencyFormatter.format(diffTotal)} maior</strong> que no Período 1. `;
+                } else if (diffTotal < 0) {
+                    texto += `Em <strong class="text-blue-900">${periodo}</strong>, seu valor final a receber foi <strong class="text-red-700">${currencyFormatter.format(Math.abs(diffTotal))} menor</strong> que no Período 1. `;
+                } else {
+                    texto += `Os valores finais a receber foram <strong class="text-gray-700">idênticos</strong> nos dois períodos. `;
+                }
+
+                if (diffLiquido > 0) {
+                    texto += `<br>Isso se deve principalmente a um <strong class="text-green-700">aumento de ${currencyFormatter.format(diffLiquido)}</strong> no seu "Salário Líquido" (provavelmente vindo de mais comissões). `;
+                } else if (diffLiquido < 0) {
+                    texto += `<br>O "Salário Líquido" teve uma <strong class="text-red-700">redução de ${currencyFormatter.format(Math.abs(diffLiquido))}</strong>. `;
+                }
+
+                if (diffDescontos > 0) {
+                    texto += `Houve também um <strong class="text-red-700">aumento de ${currencyFormatter.format(diffDescontos)}</strong> nos descontos, o que é normal quando o salário bruto aumenta (mais INSS, VT, etc.).`;
+                } else if (diffDescontos < 0) {
+                    texto += `Os descontos tiveram uma <strong class="text-green-700">redução de ${currencyFormatter.format(Math.abs(diffDescontos))}</strong>.`;
+                }
+
+                comparativoOutputs.textoAnalise.innerHTML = texto;
+            }
+
+            // Carregar períodos salvos do localStorage
+            const periodo1Salvo = localStorage.getItem('comparativo_periodo1');
+            const periodo2Salvo = localStorage.getItem('comparativo_periodo2');
+            
+            if (periodo1Salvo) {
+                periodo1 = JSON.parse(periodo1Salvo);
+            }
+            if (periodo2Salvo) {
+                periodo2 = JSON.parse(periodo2Salvo);
+            }
+            
+            atualizarComparativo();
+
+            // Event listeners para botões de salvar
+            document.getElementById('salvarPeriodo1').addEventListener('click', () => {
+                salvarPeriodo(1);
+                alert('Período 1 salvo com sucesso!');
+            });
+
+            document.getElementById('salvarPeriodo2').addEventListener('click', () => {
+                salvarPeriodo(2);
+                alert('Período 2 salvo com sucesso!');
+            });
+
+            // ==================== FIM FUNÇÕES DO COMPARATIVO ====================
 
             // Observador de interseção para animações ao scroll
             const observerOptions = {
